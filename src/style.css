@@ -1,0 +1,10 @@
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; background: #101820; color: #eef2f5; }
+#app canvas { display: block; }
+.sidebar { position: fixed; top: 12px; width: 240px; max-height: calc(100vh - 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.sidebar.left { left: 12px; }
+.sidebar.right { right: 12px; }
+section { background: rgba(16, 24, 32, 0.85); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+h2 { margin: 0 0 6px; font-size: 13px; }
+button { margin: 2px 4px 2px 0; padding: 4px 10px; cursor: pointer; }
+pre { margin: 0; white-space: pre-wrap; font-size: 12px; }
