@@ -2,7 +2,7 @@
 // Replace each placeholder with a function that builds the real object from primitives.
 // Rules: origin at the base of the object, front faces +Z, sizes in metres, use tag() and place().
 import * as THREE from 'three';
-import { placeholder } from '../core/helpers.js';
+import { placeholder,box,tag,place } from '../core/helpers.js';
 
 // One palette for the whole zone, so the objects look like they belong together
 const COLOR = {
