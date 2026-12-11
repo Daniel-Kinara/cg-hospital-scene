@@ -23,6 +23,10 @@ export function setupStats(ctx) {
   const output = addText('panel-stats');
   const refresh = () => {
     const parts = [format('Whole scene', countGeometry(ctx.world))];
+    const zones = ctx.world.children.map(
+      (zone) => `  ${zone.name}: ${countGeometry(zone).triangles}`
+    );
+    parts.push(['Triangles by zone', ...zones].join('\n'));
     if (ctx.selected) parts.push(format(ctx.selected.name, countGeometry(ctx.selected)));
     output.textContent = parts.join('\n\n');
   };
