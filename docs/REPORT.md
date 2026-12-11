@@ -27,4 +27,4 @@ Equations: p_world = M p_model; p_view = V p_world; p_clip = P p_view
 ## 10. Contribution statement
 | Member | Name | Adm. no. | Contribution | Pull requests |
 |---|---|---|---|---|
-| 9 | Austine Were | | Modelled wall clock, notice board, emissive ceiling lights, window blinds, and hierarchical ceiling fan (`models/wallCeiling.js`) | |
+| 9 | Austine Were |CIT-227-034/2024 | Modelled wall clock, notice board, emissive ceiling lights, window blinds, and hierarchical ceiling fan (`models/wallCeiling.js`) |PR #16 |
