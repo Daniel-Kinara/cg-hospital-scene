@@ -1,10 +1,177 @@
+/* Owner: Member 11. Layout and look of the side panels, info panel and help panel. */
+:root {
+  --bg: #101820;
+  --panel: rgba(23, 33, 44, 0.92);
+  --line: rgba(255, 255, 255, 0.09);
+  --text: #eef2f5;
+  --muted: #9aabb8;
+  --accent: #ffb703; /* same amber as the selection box in the scene */
+  --button: #223140;
+  --button-hover: #2d4054;
+  --button-line: #364a5e;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; background: #101820; color: #eef2f5; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font: 13px/1.4 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
 #app canvas { display: block; }
-.sidebar { position: fixed; top: 12px; width: 240px; max-height: calc(100vh - 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+/* Side columns. If the panels are taller than the window the column scrolls,
+   so panels never sit on top of each other. */
+.sidebar {
+  position: fixed;
+  top: 12px;
+  width: 240px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4d60 transparent;
+}
 .sidebar.left { left: 12px; }
 .sidebar.right { right: 12px; }
-section { background: rgba(16, 24, 32, 0.85); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
-h2 { margin: 0 0 6px; font-size: 13px; }
-button { margin: 2px 4px 2px 0; padding: 4px 10px; cursor: pointer; }
-pre { margin: 0; white-space: pre-wrap; font-size: 12px; }
+
+section {
+  flex: none; /* never squash a panel; the column scrolls instead */
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 12px 10px;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  user-select: none;
+}
+h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* panel titles fold the panel (set up in ui/interface.js) */
+h2[role='button'] { cursor: pointer; }
+h2[role='button']::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin: -3px 3px 0 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+section.collapsed > h2 { margin-bottom: 0; }
+section.collapsed > h2[role='button']::after { margin-top: 0; transform: rotate(-45deg); }
+section.collapsed > :not(h2) { display: none; }
+
+button {
+  margin: 2px 4px 2px 0;
+  padding: 4px 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--button);
+  border: 1px solid var(--button-line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--button-hover); }
+button:active:not(:disabled) { background: #1a2733; }
+button:disabled { opacity: 0.4; cursor: default; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font: 12px/1.45 ui-monospace, Consolas, monospace;
+}
+
+/* sliders and dropdowns added by the other members */
+input[type='range'] { max-width: 100%; accent-color: var(--accent); }
+input[type='checkbox'] { accent-color: var(--accent); }
+select, input[type='number'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--button);
+  border: 1px solid var(--button-line);
+  border-radius: 4px;
+}
+
+/* ---- selected object ---- */
+#panel-info { min-height: 150px; }
+.info-empty { margin: 0 0 8px; color: var(--muted); }
+.info-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.info-description { margin: 2px 0 8px; color: var(--muted); }
+.info-rows {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  gap: 3px 8px;
+  margin: 0 0 8px;
+}
+.info-rows dt { color: var(--muted); }
+.info-rows dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ---- help panel: bottom centre, between the two side columns ---- */
+#panel-help {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(600px, calc(100vw - 540px));
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px 24px;
+}
+.help-column {
+  display: grid;
+  grid-template-columns: max-content 1fr; /* key column is as wide as its longest label */
+  align-content: start;
+  gap: 3px 12px;
+}
+.help-column h3 { grid-column: 1 / -1; }
+.help-row { display: contents; }
+.help-keys { color: var(--muted); }
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 3px;
+  padding: 0 5px;
+  font: 11px/1.6 ui-monospace, Consolas, monospace;
+  text-align: center;
+  color: var(--text);
+  background: var(--button);
+  border: 1px solid var(--button-line);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+}
+
+/* narrow windows: slimmer side columns, help floats over the scene when opened */
+@media (max-width: 800px) {
+  .sidebar { width: 190px; }
+}
+@media (max-width: 999px) {
+  #panel-help { width: calc(100vw - 24px); }
+}
