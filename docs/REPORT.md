@@ -1,14 +1,27 @@
-# Technical report (target 5-8 pages)
-## 1. Problem, users and objectives (Member 1)
-## 2. Design: floor plan, scale, scene hierarchy (Member 2)
-## 3. Modelling: primitives, decisions, vertex and polygon table (Members 5-9)
-## 4. Transformations and coordinates: model, world, view, worked example (Member 4)
-Equations: p_world = M p_model; p_view = V p_world; p_clip = P p_view
-## 5. Camera and projection: navigation, perspective vs orthographic (Members 3 and 4)
-## 6. Lighting, materials and textures (Member 10)
-## 7. Interaction and animation: ray casting, delta time (Members 11 and 12)
-## 8. Testing, performance and limitations (Member 12)
-## 9. References and credits (Member 1)
-## 10. Contribution statement
+MEMBER 6 CLINICAL MODELS.
+
+Assigned to model the: Bed,Stand,Trolley,Wheelchair.
+
+The objects were constructed using basic geometric primitives:
+
+- Hospital bed: Box geometries were used for the mattress, pillow, frame, headboard, footboard and safety rails. Cylinders and torus geometries represent the supporting legs and wheels.
+- IV stand: Cylinders were used for the vertical pole, crossbar and supporting structures, while boxes represent the fluid bags.
+- Medical trolley: Box geometries form the shelves and medical supplies, while cylinders represent the supporting frame and torus geometries represent the wheels.
+- Wheelchair: Box geometries form the seat, backrest and armrests. Torus geometries represent the rear wheels, with cylinders used for supporting structures.
+
+Object hierarchy and transformations
+
+Each clinical object is represented by a "THREE.Group" containing its individual components. This creates a parent-child hierarchy, allowing related components to be organised and transformed together.
+
+The "tag()" helper function assigns object names, descriptions and ownership information. The "place()" helper function positions each object according to the shared hospital floor plan.
+
+Each model uses local coordinates with its origin at floor level and its front facing the positive Z direction.
+
+Modelling decisions
+
+Primitive geometries were selected because they are lightweight, easy to transform and suitable for constructing recognisable hospital equipment without importing external 3D models.
+
+The models use different materials to distinguish metal frames, rubber wheels, mattresses and other components.
+
 | Member | Name | Adm. no. | Contribution | Pull requests |
-|---|---|---|---|---|
+|6|TIMOTHY ORULA|CIT-227-072/2024|CLINICALMODELS|---|
