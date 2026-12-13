@@ -31,3 +31,4 @@ Equations: p_world = M p_model; p_view = V p_world; p_clip = P p_view
 | Member | Name | Adm. no. | Contribution | Pull requests |
 |---|---|---|---|---|
 | 7 | Darphine Mainye Nyakang'i | CIT-227-066/2023 | Fixtures: cabinet, water dispenser, signboard, plant, door | #__ |
+| 9 | Austine Were |CIT-227-034/2024 | Modelled wall clock, notice board, emissive ceiling lights, window blinds, and hierarchical ceiling fan (`models/wallCeiling.js`) |PR #16 |
