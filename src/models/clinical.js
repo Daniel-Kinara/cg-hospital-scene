@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { tag, place } from '../core/helpers.js';
 
 // MATERIALS
-
 const mat = {
   frame: new THREE.MeshStandardMaterial({ color: 0xb8c1c5, roughness: 0.65 }),
   white: new THREE.MeshStandardMaterial({ color: 0xf1f0e9, roughness: 0.85 }),
@@ -351,6 +350,5 @@ export function buildClinical() {
   place(wheelchair, 'wheelchair');
 
   zone.add(bed, iv, trolley, wheelchair);
-
   return zone;
 }
