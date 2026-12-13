@@ -15,7 +15,7 @@ export function createContext(container) {
   scene.add(world);
 
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.set(18, 16, 24);
+  camera.position.set(11, 10, 16);
   camera.lookAt(0, 0, 0);
 
   const listeners = { camera: [], select: [] };
