@@ -38,7 +38,24 @@ function createDesk() {
   part(g, box([2.2, 0.12, 0.04], COLOR.counterTop, [0, 1.16, 0.31]), 'ledge');         // raised visitor-side ledge
   return place(tag(g, 'Reception desk',
     'Counter built from 7 boxes: plinth, body, three front panels, top slab and a raised ledge. Top surface at 1.1 m.',
-    'mobiuskyle'), 'receptionDesk');
+    'Peris-Member5'), 'receptionDesk');
+}
+
+// Computer: its origin is on the desk top (the layout sets y = 1.1)
+
+function createComputer() {
+  const g = new THREE.Group();
+  part(g, cylinder(0.1, 0.02, COLOR.black, [0, 0.01, 0], 24), 'stand-base');
+  part(g, box([0.04, 0.18, 0.03], COLOR.black, [0, 0.11, -0.02]), 'stand-neck');
+  part(g, box([0.5, 0.3, 0.03], COLOR.black, [0, 0.33, 0]), 'monitor-frame');           // y 0.18 to 0.48
+  const screen = part(g, box([0.46, 0.26, 0.005], 0x1e3a5f, [0, 0.33, 0.0175]), 'monitor-screen');
+  screen.material.emissive.set(0x2f7fd9);                                               // glow; Member 12 can animate this
+  screen.material.emissiveIntensity = 0.7;
+  part(g, box([0.4, 0.015, 0.14], COLOR.dark, [0, 0.0075, 0.16]), 'keyboard');
+  part(g, box([0.05, 0.02, 0.08], COLOR.dark, [0.3, 0.01, 0.16]), 'mouse');
+  return place(tag(g, 'Computer',
+    'Monitor, stand, keyboard and mouse as a group. The screen mesh is named monitor-screen and glows.',
+    'Peris - Member5'), 'computer');
 }
 
 //Objects not modelled yet arestill placeholders
@@ -47,7 +64,7 @@ export function buildReception() {
   zone.name = 'reception-zone';
   zone.add(
     createDesk(),
-    placeholder('Computer', 'computer', [0.5, 0.4, 0.1], 'Member 5'),
+    createComputer(),
     placeholder('Staff chair', 'staffChair', [0.55, 0.9, 0.55], 'Member 5'),
     placeholder('Waiting seats', 'waitingSeats', [1.8, 0.85, 0.6], 'Member 5'),
     placeholder('Coffee table', 'coffeeTable', [0.8, 0.45, 0.8], 'Member 5'),
