@@ -58,6 +58,76 @@ function createComputer() {
     'Peris - Member5'), 'computer');
 }
 
+
+
+// ---------------------------------------------------------------
+// Staff chair: office chair with six spokes, casters, arms and a tilted backrest
+// ---------------------------------------------------------------
+function createStaffChair() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const angle = (i * Math.PI) / 3;
+    const spoke = part(g, box([0.5, 0.03, 0.05], COLOR.dark, [0, 0.07, 0]), `spoke-${i}`);
+    spoke.rotation.y = angle;
+    for (const side of [-1, 1]) {
+      // caster at each end of the spoke
+      part(g, cylinder(0.03, 0.06, COLOR.black, [side * 0.25 * Math.cos(angle), 0.03, -side * 0.25 * Math.sin(angle)], 12), `caster-${i}-${side}`);
+    }
+  }
+  part(g, cylinder(0.03, 0.3, COLOR.dark, [0, 0.22, 0], 12), 'gas-column');
+  part(g, box([0.2, 0.03, 0.2], COLOR.dark, [0, 0.385, 0]), 'seat-mount');
+  part(g, box([0.5, 0.06, 0.5], COLOR.staffSeat, [0, 0.43, 0]), 'seat');                  // seat top at y 0.46
+  part(g, box([0.05, 0.25, 0.04], COLOR.dark, [0, 0.58, -0.22]), 'back-post');
+  const back = part(g, box([0.46, 0.42, 0.05], COLOR.staffSeat, [0, 0.74, -0.24]), 'backrest');
+  back.rotation.x = -0.1;                                                                // lean back slightly
+  for (const side of [-1, 1]) {
+    part(g, box([0.03, 0.16, 0.03], COLOR.dark, [side * 0.25, 0.54, -0.02]), `arm-post-${side}`);
+    part(g, box([0.05, 0.03, 0.3], COLOR.dark, [side * 0.25, 0.625, 0.02]), `arm-rest-${side}`);
+  }
+  return place(tag(g, 'Staff chair',
+    'Office chair: three crossed spokes with six casters, a gas column, seat, tilted backrest and two armrests.',
+    'Peris-Member5'), 'staffChair');
+}
+
+// One waiting seat: cushion, backrest and the armrest on its right-hand side.
+// The first seat of the bench also gets a left armrest, so the bench has four.
+// Origin on the floor, centred on the seat. This one function is reused three times.
+
+function createSeat(number, withLeftArm = false) {
+  const seat = new THREE.Group();
+  seat.name = `Seat ${number}`;
+  part(seat, box([0.56, 0.06, 0.5], COLOR.seat, [0, 0.45, 0]), 'cushion');               // seat top at y 0.48
+  part(seat, box([0.56, 0.4, 0.06], COLOR.seat, [0, 0.65, -0.22]), 'backrest');          // top at y 0.85
+  const arms = withLeftArm ? [-0.3, 0.3] : [0.3];
+  for (const x of arms) {
+    part(seat, box([0.03, 0.14, 0.03], COLOR.dark, [x, 0.55, 0]), `arm-post-${x}`);
+    part(seat, box([0.05, 0.03, 0.4], COLOR.dark, [x, 0.635, -0.02]), `arm-rest-${x}`);
+  }
+  return seat;
+}
+
+// Waiting bench: a shared frame (four legs, two rails) carrying three copies of createSeat().
+// Total width 1.8 m, faces +Z (the layout rotates it to face the coffee table)
+function createWaitingSeats() {
+  const g = new THREE.Group();
+  for (const x of [-0.82, 0.82]) {
+    for (const z of [-0.18, 0.18]) {
+      part(g, cylinder(0.03, 0.4, COLOR.dark, [x, 0.2, z], 12), `leg-${x}-${z}`);
+    }
+  }
+  for (const z of [-0.18, 0.18]) {
+    part(g, box([1.8, 0.04, 0.05], COLOR.dark, [0, 0.39, z]), `rail-${z}`);               // frame under the seats
+  }
+  [-0.6, 0, 0.6].forEach((x, i) => {
+    const seat = createSeat(i + 1, i === 0);
+    seat.position.x = x;                                                                  // child transform inside the bench
+    g.add(seat);
+  });
+  return place(tag(g, 'Waiting seats',
+    'Three-seat waiting bench: a shared frame of four legs and two rails, carrying three copies of one seat function.',
+    'Member 5'), 'waitingSeats');
+}
+
 //Objects not modelled yet arestill placeholders
 export function buildReception() {
   const zone = new THREE.Group();
@@ -65,8 +135,8 @@ export function buildReception() {
   zone.add(
     createDesk(),
     createComputer(),
-    placeholder('Staff chair', 'staffChair', [0.55, 0.9, 0.55], 'Member 5'),
-    placeholder('Waiting seats', 'waitingSeats', [1.8, 0.85, 0.6], 'Member 5'),
+    createStaffChair(),
+    createWaitingSeats(),
     placeholder('Coffee table', 'coffeeTable', [0.8, 0.45, 0.8], 'Member 5'),
   );
   return zone;
