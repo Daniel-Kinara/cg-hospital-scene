@@ -112,6 +112,15 @@ The Projection panel switches between a `PerspectiveCamera` and an `Orthographic
 To keep the same viewpoint when switching, the orthographic camera copies the position and orientation of the perspective camera, and its height is matched at the orbit distance d: halfHeight = d · tan(fov / 2) and halfWidth = halfHeight · aspect. At the starting view (d = 21.84 m, FOV 60°) this gives 12.61 m and 22.42 m. A point 1 m above the orbit target has the same NDC y (0.0793) in both cameras, and switching back to perspective returns exactly to the starting position. When going back, the distance is recomputed from the orthographic zoom, d = (halfHeight / zoom) / tan(fov / 2). The slider changes `camera.fov` and then calls `updateProjectionMatrix()`, which is required because the projection matrix is cached. It is disabled in orthographic mode, where a field of view does not exist. Tested in Chromium: switching in both directions, slider from 30° to 90°, window resize in both modes, and the vertex fields with out-of-range values.
 
 ## 6. Lighting, materials and textures (Member 10)
+The scene (`lighting/lighting.js`) uses three kinds of light. A hemisphere light gives soft ambient light so no surface is pure black. One directional light acts as the sun, with parallel rays, and is the only light that casts shadows. Four point lights sit just below the ceiling panels and fade with distance.
+
+The models use `MeshStandardMaterial`. Diffuse brightness follows max(0, N·L), where N is the surface normal and L points to the light. Specular highlights also depend on the viewing direction and are controlled by the material's roughness.
+
+Shadows use shadow mapping: the scene's depth is rendered from the sun, and a point farther than the stored depth is in shadow. The map is 2048 × 2048 and covers the whole room. A small bias prevents striped "shadow acne".
+
+Two textures are drawn on a canvas, so no image files are needed. The floor tile repeats 14 × 12 times, giving 1 m tiles. A pale wood grain is multiplied by each wooden part's own colour.
+
+The Lighting panel switches each light group, shadows and textures on or off, and scales intensity. Limitation: the point lights cast no shadows, so their light is not blocked by objects.
 
 ## 7. Interaction and animation: ray casting, delta time (Members 11 and 12)
 
