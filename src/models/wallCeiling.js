@@ -214,10 +214,10 @@ function createWindowBlinds() {
   return blindsZone;
 }
 
-function createCeilingFan() {
+export function createCeilingFan(name = 'Ceiling fan', position = LAYOUT.ceilingFan.position) {
   const group = tag(
     new THREE.Group(),
-    'Ceiling fan',
+    name,
     'Three-blade hospital ceiling fan with canopy, downrod, motor housing, and rotating rotor.',
     'Member 9'
   );
@@ -235,6 +235,7 @@ function createCeilingFan() {
   // 4. Rotating child group explicitly named 'fan-rotor' for Member 12
   const rotor = new THREE.Group();
   rotor.name = 'fan-rotor';
+  rotor.userData.spinFan = true;
   rotor.position.set(0, -0.01, 0);
 
   // Lower rotor hub cap
@@ -259,7 +260,8 @@ function createCeilingFan() {
   }
 
   group.add(rotor);
-  return place(group, 'ceilingFan');
+  group.position.set(...position);
+  return group;
 }
 
 export function buildWallCeiling() {

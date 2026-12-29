@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import { tag } from '../core/helpers.js';
 import { ANNEX, MAIN_DOORS } from '../core/layoutExtras.js';
+import { createCeilingFan } from '../models/wallCeiling.js';
 import {
   box, part, rod, slab, wallRun, ceilingPlane, lightPanel, canvasTexture, paint, signBoard,
 } from '../core/builders.js';
@@ -171,6 +172,7 @@ function buildCeilings() {
     g.add(ceilingPlane(x0, x1, ANNEX.zNorth, ANNEX.zDivider));
     const cx = (x0 + x1) / 2;
     g.add(lightPanel(cx - 0.9, ANNEX.roomCentreZ - 1.3), lightPanel(cx + 0.9, ANNEX.roomCentreZ + 1.3));
+    g.add(createCeilingFan(`${ANNEX.rooms[key].label} ceiling fan`, [cx, 3.0, ANNEX.roomCentreZ]));
   });
   [-10.5, -6, -1.5, 3, 7.5, 11].forEach((x) => g.add(lightPanel(x, -7.24, 1.2, 0.35)));
   return tag(g, 'Annex ceilings', 'Ceiling planes (face down) and glowing light panels', 'Team leader');
