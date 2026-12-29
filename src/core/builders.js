@@ -3,6 +3,7 @@
 // version did not need: pipes between two points, wheels, glass, pleated cloth, canvas textures
 // for signs and screens, and a sign board.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, cylinder, material } from './helpers.js';
 
 export { box, cylinder };
@@ -24,7 +25,7 @@ export function solid(geometry, color, position = [0, 0, 0], options = {}) {
 }
 
 export function sphere(radius, color, position = [0, 0, 0], scale = [1, 1, 1]) {
-  const mesh = solid(new THREE.SphereGeometry(radius, 20, 12), color, position);
+  const mesh = solid(new THREE.SphereGeometry(radius, 14, 9), color, position);
   mesh.scale.set(...scale);
   return mesh;
 }
@@ -255,4 +256,128 @@ export function screenPlane(width, height, texture, glowLevel = 1) {
     }),
   );
   return mesh;
+}
+
+// ---- Many small objects, few draw calls ------------------------------------------------------------
+// Pill bottles and medicine boxes are collected here and merged into ONE mesh per colour.
+// A shelf with 100 bottles then costs a handful of draw calls, and the triangle counter still
+// counts every bottle (an InstancedMesh would be counted once).
+export class Bulk {
+  constructor() {
+    this.byColour = new Map();
+    this.matrix = new THREE.Matrix4();
+  }
+
+  add(geometry, color, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1]) {
+    this.matrix.compose(
+      new THREE.Vector3(...position),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation)),
+      new THREE.Vector3(...scale),
+    );
+    const placed = geometry.clone().applyMatrix4(this.matrix);
+    if (!this.byColour.has(color)) this.byColour.set(color, []);
+    this.byColour.get(color).push(placed);
+  }
+
+  box(size, color, position, rotation) {
+    this.add(new THREE.BoxGeometry(...size), color, position, rotation);
+  }
+
+  cylinder(radius, height, color, position, segments = 8) {
+    this.add(new THREE.CylinderGeometry(radius, radius, height, segments), color, position);
+  }
+
+  build(name) {
+    const group = new THREE.Group();
+    group.name = name;
+    this.byColour.forEach((geometries, color) => {
+      const mesh = new THREE.Mesh(mergeGeometries(geometries), material(color, { roughness: 0.55 }));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.name = `${name}-${color.toString(16)}`;
+      group.add(mesh);
+    });
+    return group;
+  }
+}
+
+// ---- Building shell pieces for the annex ---------------------------------------------------------------
+// A box described by its bounds ("from x0 to x1, y0 to y1, z0 to z1")
+export function slab(x0, x1, y0, y1, z0, z1, color) {
+  return box([x1 - x0, y1 - y0, z1 - z0], color, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]);
+}
+
+// A straight wall with openings (doors, windows). A box cannot have a hole, so the wall is built
+// from pillars between the openings, a piece below each (if it has a sill) and a piece above each.
+//   axis 'x': the wall runs along X at z = fixed;   axis 'z': it runs along Z at x = fixed
+//   openings: [{ at, width, top = 2.3, bottom = 0, glass = false }]  (at = centre along the wall)
+export function wallRun(axis, fixed, fromIn, toIn, openings = [], { height = 3.2, thickness = 0.15, color = 0xf2efe8 } = {}) {
+  const from = Math.min(fromIn, toIn); // walls may be described in either direction
+  const to = Math.max(fromIn, toIn);
+  const group = new THREE.Group();
+  const half = thickness / 2;
+  const piece = (a0, a1, y0, y1) => {
+    if (a1 - a0 < 1e-3 || y1 - y0 < 1e-3) return;
+    group.add(axis === 'x'
+      ? slab(a0, a1, y0, y1, fixed - half, fixed + half, color)
+      : slab(fixed - half, fixed + half, y0, y1, a0, a1, color));
+  };
+  let cursor = from - half; // the ends reach half a thickness further so corners are filled
+  [...openings].sort((p, q) => p.at - q.at).forEach((o) => {
+    const { at, width, top = 2.3, bottom = 0, glass = false } = o;
+    piece(cursor, at - width / 2, 0, height); // pillar before the opening
+    piece(at - width / 2, at + width / 2, 0, bottom); // below (sill)
+    piece(at - width / 2, at + width / 2, top, height); // above (lintel)
+    if (glass) {
+      const size = axis === 'x' ? [width, top - bottom, 0.03] : [0.03, top - bottom, width];
+      const centre = axis === 'x' ? [at, (top + bottom) / 2, fixed] : [fixed, (top + bottom) / 2, at];
+      group.add(glassBox(size, centre));
+    }
+    cursor = at + width / 2;
+  });
+  piece(cursor, to + half, 0, height);
+  return group;
+}
+
+// A ceiling plane that faces DOWN (invisible from above, like Member 2's ceiling)
+export function ceilingPlane(x0, x1, z0, z1, y = 3.2, color = 0xffffff) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), material(color));
+  mesh.rotation.x = Math.PI / 2;
+  mesh.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+// A glowing ceiling light panel
+export function lightPanel(x, z, width = 1.2, depth = 0.6, y = 3.17) {
+  const mesh = glow(box([width, 0.04, depth], 0xfff8e1, [x, y, z]), 0xfff3c4, 1.2);
+  mesh.castShadow = false;
+  return mesh;
+}
+
+// A round dial for gauges: white face, tick marks, one needle (0 to 1 around 270 degrees)
+export function gaugeTexture(value = 0.6, label = '') {
+  return canvasTexture(128, 128, (c, w, h) => {
+    c.fillStyle = '#fafafa';
+    c.beginPath();
+    c.arc(w / 2, h / 2, w / 2 - 2, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#222';
+    c.lineWidth = 3;
+    for (let i = 0; i <= 10; i += 1) {
+      const a = Math.PI * 0.75 + (i / 10) * Math.PI * 1.5;
+      c.beginPath();
+      c.moveTo(w / 2 + Math.cos(a) * w * 0.34, h / 2 + Math.sin(a) * h * 0.34);
+      c.lineTo(w / 2 + Math.cos(a) * w * 0.45, h / 2 + Math.sin(a) * h * 0.45);
+      c.stroke();
+    }
+    const needle = Math.PI * 0.75 + value * Math.PI * 1.5;
+    c.strokeStyle = '#c62828';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(w / 2, h / 2);
+    c.lineTo(w / 2 + Math.cos(needle) * w * 0.38, h / 2 + Math.sin(needle) * h * 0.38);
+    c.stroke();
+    if (label) paint.text(c, label, w / 2, h * 0.78, { size: 16, color: '#333', weight: 'normal' });
+  });
 }

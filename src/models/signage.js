@@ -90,6 +90,19 @@ function createDirectionSign(left, right, name) {
 
 // Floor lines in world coordinates (y = 0.003, just above the floor). Red leads to Emergency,
 // blue leads to Radiology, like the colour-coded lines in real hospitals.
+// Replaces Member 7's wall board, which was mounted above the radiology scanner instead of the desk
+function createReceptionSign() {
+  const g = new THREE.Group();
+  const texture = canvasTexture(640, 160, (c, w, h) => {
+    c.fillStyle = '#00796b';
+    c.fillRect(0, 0, w, h);
+    paint.text(c, 'RECEPTION', w / 2, h / 2, { size: 100, color: '#ffffff', maxWidth: w - 40 });
+  });
+  g.add(signBoard(1.9, 0.48, texture, { mount: 'centre', glowLevel: 0.4 }));
+  [-0.8, 0.8].forEach((x) => part(g, rod([x, 0.24, 0], [x, 0.7, 0], 0.008, COLOR.steel, 6), 'hanger'));
+  return tag(g, 'Reception sign', 'Hanging sign above the reception desk (replaces the misplaced wall board)', 'Team leader');
+}
+
 function createWayfinding() {
   const g = new THREE.Group();
   const WIDTH = 0.1;
@@ -123,6 +136,7 @@ export function buildSignage() {
     placeExtra(createEmergencySign(), 'emergencySign'),
     placeExtra(createWallTv(), 'wallTv'),
     placeExtra(createExitSign(), 'exitSign'),
+    placeExtra(createReceptionSign(), 'receptionSign'),
     placeExtra(createDirectionSign('RECEPTION', 'EMERGENCY', 'Direction sign A'), 'directionA'),
     placeExtra(createDirectionSign('RADIOLOGY', 'WARD', 'Direction sign B'), 'directionB'),
     placeExtra(createWayfinding(), 'wayfinding'),

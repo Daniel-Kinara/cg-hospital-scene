@@ -1,7 +1,9 @@
 // Owner: Team leader. Animations of the added departments (kept apart from Member 12's file):
 //   - CT scan sequence: table slides into the gantry, rotor light spins, "X-RAY IN USE" lamp pulses
 //   - Live ECG trace on the patient monitor (canvas redrawn about 24 times a second)
-// Exposes ctx.extras = { toggleScan, isScanning } for the View tools panel and the C key.
+//   - Ambulance roof beacons flash red / blue
+//   - Automatic glass doors of the emergency entrance slide open when the camera is near (or with key O)
+// Exposes ctx.extras = { toggleScan, isScanning, toggleDoors, doorsOpen } for the View tools panel and keys.
 import * as THREE from 'three';
 
 const PHASE_SECONDS = { in: 2.5, hold: 3, out: 2.5 };
@@ -17,6 +19,18 @@ export function setupExtrasAnimation(ctx) {
   const rotor = ctx.world.getObjectByName('ct-rotor');
   const lampFace = ctx.world.getObjectByName('scan-lamp-face');
   const monitor = ctx.world.getObjectByName('patient-monitor-screen');
+
+  // ---- Ambulance beacons and automatic doors ---------------------------------------------------------
+  const beacons = { red: [], blue: [] };
+  ctx.world.getObjectByName('Ambulance')?.traverse((node) => {
+    if (node.name === 'beacon-red') beacons.red.push(node);
+    if (node.name === 'beacon-blue') beacons.blue.push(node);
+  });
+  const doors = ['er-door-left', 'er-door-right'].map((name) => ctx.world.getObjectByName(name)).filter(Boolean);
+  const doorSensor = new THREE.Vector3(5.0, 1.2, 6.5); // in front of the emergency doors
+  let doorsHeldOpen = false;
+  let doorOpenness = 0; // 0 closed, 1 open
+  const toggleDoors = () => { doorsHeldOpen = !doorsHeldOpen; };
 
   // ---- CT scan ---------------------------------------------------------------------------------
   let phase = 'idle'; // idle | in | hold | out
@@ -89,6 +103,21 @@ export function setupExtrasAnimation(ctx) {
       lampFace.material.emissiveIntensity = phase === 'idle' ? 0.12 : 0.7 + 0.5 * Math.sin(elapsed * 8);
     }
 
+    // Beacons: red and blue take turns, three flashes per second
+    const redOn = Math.floor(elapsed * 6) % 2 === 0;
+    beacons.red.forEach((b) => { b.material.emissiveIntensity = redOn ? 1.8 : 0.08; });
+    beacons.blue.forEach((b) => { b.material.emissiveIntensity = redOn ? 0.08 : 1.8; });
+
+    // Automatic doors: open when the camera is within 9 m of the entrance (or held open with O)
+    if (doors.length) {
+      const near = ctx.camera.position.distanceTo(doorSensor) < 9;
+      const target = near || doorsHeldOpen ? 1 : 0;
+      doorOpenness += (target - doorOpenness) * Math.min(1, delta * 3);
+      doors.forEach((door) => {
+        door.position.x = THREE.MathUtils.lerp(door.userData.closedX, door.userData.openX, doorOpenness);
+      });
+    }
+
     // ECG trace
     if (monitor) {
       sinceDraw += delta;
@@ -99,5 +128,10 @@ export function setupExtrasAnimation(ctx) {
     }
   });
 
-  ctx.extras = { toggleScan, isScanning: () => phase !== 'idle' };
+  ctx.extras = {
+    toggleScan,
+    isScanning: () => phase !== 'idle',
+    toggleDoors,
+    doorsOpen: () => doorsHeldOpen,
+  };
 }
