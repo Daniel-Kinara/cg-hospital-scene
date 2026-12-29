@@ -15,6 +15,14 @@ import { buildNursesStation } from './models/nursesStation.js';
 import { buildSignage } from './models/signage.js';
 import { buildSafety } from './models/safety.js';
 import { buildWardExtras } from './models/wardExtras.js';
+import { buildAnnex, openMainBuildingWalls } from './scene/annex.js';
+import { buildPharmacy } from './models/pharmacy.js';
+import { buildTheatre } from './models/theatre.js';
+import { buildLaboratory } from './models/laboratory.js';
+import { buildSterileSupply } from './models/sterileSupply.js';
+import { buildMaternity } from './models/maternity.js';
+import { buildAmbulanceBay } from './models/ambulanceBay.js';
+import { buildSite } from './scene/site.js';
 import { setupNavigation } from './camera/navigation.js';
 import { setupProjection } from './camera/projection.js';
 import { setupLighting } from './lighting/lighting.js';
@@ -40,7 +48,19 @@ ctx.world.add(
   buildSignage(),
   buildSafety(),
   buildWardExtras(),
+  buildAnnex(),
+  buildPharmacy(),
+  buildTheatre(),
+  buildLaboratory(),
+  buildSterileSupply(),
+  buildMaternity(),
+  buildAmbulanceBay(),
+  buildSite(),
 );
+// Member 7's board says RECEPTION but is mounted above the radiology scanner: remove it
+// (signage.js adds a proper RECEPTION sign over the desk). Delete createSignboard() from fixtures.js later.
+ctx.world.getObjectByName('Signboard')?.removeFromParent();
+openMainBuildingWalls(ctx.world); // doorways: back wall to the corridor, front wall to the emergency entrance
 
 [setupNavigation, setupProjection, setupLighting, setupInterface, setupAnimations,
   setupExtrasAnimation, setupViewTools, setupStats]

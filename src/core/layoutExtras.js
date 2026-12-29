@@ -26,9 +26,10 @@ export const EXTRA_LAYOUT = {
   // ---- Signage and wayfinding ------------------------------------------------------------------
   hospitalSign: { position: [0, 2.72, 6.155] },                       // outside, above the door
   crossEmblem: { position: [-3.4, 1.9, 6.155] },                     // outside, left of the door
-  emergencySign: { position: [3.4, 1.9, 6.155] },                     // outside, right of the door
+  emergencySign: { position: [3.0, 1.9, 6.155] },                     // outside, left of the emergency doors
   wallTv: { position: [-3.3, 1.9, 5.995], rotationY: Math.PI }, // waiting area
   exitSign: { position: [0, 2.7, 5.995], rotationY: Math.PI },
+  receptionSign: { position: [-4.0, 2.5, 2.0] },                       // hangs over the reception desk
   directionA: { position: [0, 2.62, 3.9] },                         // hanging, faces the entrance
   directionB: { position: [0, 2.62, -0.3] },
   wayfinding: { position: [0, 0, 0] },                              // floor lines, built in world coordinates
@@ -56,3 +57,46 @@ export function placeExtra(object, key) {
   object.rotation.y = rotationY;
   return object;
 }
+
+// ---- Site: the whole hospital including the annex and the grounds -------------------------------
+// Camera targets may roam inside these bounds (see the 3-line patch for camera/navigation.js).
+export const SITE = { minX: -17, maxX: 17, minZ: -17, maxZ: 19 };
+
+// ---- Annex (north wing): a corridor along the back of the main building and five rooms -------------
+// The corridor is x -13..13, z -6.15..-8.325. The rooms sit behind it, z -8.475..-14.425.
+// Every room is built in its own local frame: origin = middle of the floor, +Z = towards the
+// corridor door (south), +X = east. world position = roomOrigin + local position.
+export const ANNEX = {
+  height: 3.2,
+  wall: 0.15,
+  xLines: [-13, -8.5, -3.5, 2.5, 7, 13],  // centre lines of the walls between the rooms
+  zCorridorWall: -6.075,                  // same line as the back wall of the main building
+  zDivider: -8.4,                         // wall between corridor and rooms
+  zNorth: -14.5,                          // north outer wall
+  roomCentreZ: -11.45,
+  rooms: {
+    maternity: { x0: -13, x1: -8.5, doorAt: -10.75, doorWidth: 1.2, label: 'MATERNITY', colour: 0xf8bbd0, sign: '#ad1457' },
+    pharmacy: { x0: -8.5, x1: -3.5, doorAt: -6.0, doorWidth: 1.2, label: 'PHARMACY', colour: 0xc8e6c9, sign: '#2e7d32' },
+    theatre: { x0: -3.5, x1: 2.5, doorAt: -0.5, doorWidth: 1.8, label: 'OPERATING THEATRE', colour: 0xb2dfdb, sign: '#00695c' },
+    sterile: { x0: 2.5, x1: 7, doorAt: 4.75, doorWidth: 1.2, label: 'STERILE SUPPLY', colour: 0xcfd8dc, sign: '#455a64' },
+    lab: { x0: 7, x1: 13, doorAt: 10.0, doorWidth: 1.2, label: 'LABORATORY', colour: 0xd1c4e9, sign: '#4527a0' },
+  },
+};
+
+export const roomOrigin = (key) => {
+  const { x0, x1 } = ANNEX.rooms[key];
+  return [(x0 + x1) / 2, 0, ANNEX.roomCentreZ];
+};
+
+// Puts a room group where its room is
+export function placeRoom(group, key) {
+  group.position.set(...roomOrigin(key));
+  return group;
+}
+
+// Door from the main building into the corridor (cut into its back wall) and the emergency entrance
+// (cut into its front wall).
+export const MAIN_DOORS = {
+  toCorridor: { wall: 'wall-back', at: 6.0, width: 1.4, top: 2.3 },
+  emergency: { wall: 'wall-front', at: 5.0, width: 1.8, top: 2.3 },
+};

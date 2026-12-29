@@ -22,7 +22,6 @@ export const LAYOUT = {
   // Member 7: fixtures
   cabinet: { position: [-6.5, 0, -2], rotationY: Math.PI / 2 },
   waterDispenser: { position: [-6.5, 0, 0.3], rotationY: Math.PI / 2 },
-  signboard: { position: [-4, 2.5, -5.85] },
   plant: { position: [6.3, 0, 5.2] },
   door: { position: [0, 0, 6] },
   // Member 8: ward details

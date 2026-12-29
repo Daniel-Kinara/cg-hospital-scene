@@ -52,37 +52,6 @@ function createWaterDispenser() {
   return group;
 }
 
-function createSignboard() {
-  const group = new THREE.Group();
-
-  // Draw the word on a 2D canvas, then use the canvas as a texture
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#0b4f8a';
-  ctx.fillRect(0, 0, 1024, 256);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 140px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('RECEPTION', 512, 128);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-
-  const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.52, 0.34),
-    new THREE.MeshStandardMaterial({ map: texture }),
-  );
-  face.position.set(0, 0.2, 0.031);   // just in front of the board
-
-  group.add(box(1.6, 0.4, 0.06, 0x222222, 0, 0.2, 0), face);
-  tag(group, 'Signboard', 'Reception sign', 'Member 7');
-  place(group, 'signboard');
-  return group;
-}
-
 function createPlant() {
   const group = new THREE.Group();
   const rim = mesh(new THREE.TorusGeometry(0.2, 0.02, 8, 24), 0x9c4a2f, 0, 0.4, 0);
@@ -134,7 +103,6 @@ export function buildFixtures() {
   zone.add(
     createCabinet(),
     createWaterDispenser(),
-    createSignboard(),
     createPlant(),
     createDoor(),
   );

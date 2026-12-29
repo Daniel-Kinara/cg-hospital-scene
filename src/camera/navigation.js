@@ -43,7 +43,7 @@ const TARGET_MAX = new THREE.Vector3(ROOM.width / 2, ROOM.height, ROOM.depth / 2
 
 // Preset views: where the camera sits and what it looks at. +Z is towards the entrance.
 const VIEWS = {
-  reset:     { position: [9, 8, 12],      target: [0, 0, 0] },         // the starting view
+  reset:     { position: [11, 10, 16],    target: [0, 0, 0] },         // the starting view (same as core/context.js)
   top:       { position: [0, 15, 0.01],   target: [0, 0, 0] },         // plan view; tiny z avoids a degenerate "up"
   reception: { position: [0, 2.4, 5.6],   target: [-4.5, 0.8, 2.8] },  // from the door towards the front-left desk
   ward:      { position: [0.5, 2.8, 1.5], target: [4, 0.7, -3.8] },    // towards the bed in the back-right corner
