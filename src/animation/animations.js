@@ -41,6 +41,23 @@ const BLINK_HIGH = 0.9;                  // glow when "on"
 // ---- Demo tour ----------------------------------------------------------------------------------
 // position and target of the camera, seconds to travel there, seconds to stay.
 // Keep camera y >= target y: Member 3 limits the polar angle, so the camera cannot look upwards.
+const ANNEX_TOUR = [
+  { name: 'North wing corridor', position: [0, 2.3, -5.3], target: [0, 1.1, -7.3], travel: 5, hold: 3 },
+  ...[
+    ['Maternity and neonatal', -10.75],
+    ['Pharmacy', -6.0],
+    ['Operating theatre', -0.5],
+    ['Sterile supply', 4.75],
+    ['Pathology laboratory', 10.0],
+  ].flatMap(([name, x]) => [
+    { name: `${name}: corridor entrance`, position: [x, 1.9, -7.25], target: [x, 1.1, -8.35], travel: 3, hold: 1 },
+    { name, position: [x, 2.0, -9.05], target: [x, 1.0, -11.5], travel: 3, hold: 3 },
+    { name: `Return to corridor from ${name}`, position: [x, 1.9, -7.25], target: [x, 1.1, -8.35], travel: 3, hold: 1 },
+  ]),
+  { name: 'Emergency exit route', position: [11.9, 2.0, -7.25], target: [13.0, 1.1, -7.25], travel: 3, hold: 1 },
+  { name: 'Fire exit outside', position: [15.2, 2.0, -7.25], target: [13.0, 1.1, -7.25], travel: 3, hold: 3 },
+];
+
 const TOUR = [
   { name: 'Main entrance', position: [0, 2.0, 11.5], target: [0, 1.5, 6], travel: 3, hold: 3, door: true },
   { name: 'Reception hall', position: [0, 1.8, 5.2], target: [0, 1.3, -3], travel: 4, hold: 3 },
@@ -51,6 +68,8 @@ const TOUR = [
   { name: 'Inpatient ward', position: [0.8, 2.3, 0.4], target: [3.9, 0.8, -4], travel: 4, hold: 4 },
   { name: 'Ceiling fan', position: [3.4, 3.05, 1.2], target: [0, 3.0, -1.5], travel: 4, hold: 4 },
   { name: 'Overview', position: [9, 8, 12], target: [0, 0, 0], travel: 5, hold: 3 },
+  ...ANNEX_TOUR,
+  { name: 'Full hospital overview', position: [17, 13, 18], target: [0, 0, -4], travel: 6, hold: 4 },
 ];
 
 // ---- Benchmark ----------------------------------------------------------------------------------
@@ -135,13 +154,20 @@ export function setupAnimations(ctx) {
   // ======================================================================================
   // 4. Monitor blink
   // ======================================================================================
-  const screen = ctx.world.getObjectByName('monitor-screen');
+  const screens = [];
+  ctx.world.traverse((node) => {
+    if (!node.isMesh || !node.material) return;
+    if (/screen|display|viewer/i.test(node.name) && node.material.emissive) {
+      screens.push({ material: node.material, phase: screens.length * 0.19 });
+    }
+  });
 
   function updateMonitor(time) {
-    if (!screen) return;
-    const wave = 0.5 + 0.5 * Math.sin((time / BLINK_PERIOD) * Math.PI * 2); // 0..1, smooth
-    const blink = smoothstep(THREE.MathUtils.clamp((wave - 0.35) / 0.3, 0, 1)); // sharpened: mostly on or off
-    screen.material.emissiveIntensity = THREE.MathUtils.lerp(BLINK_LOW, BLINK_HIGH, blink);
+    screens.forEach(({ material, phase }) => {
+      const wave = 0.5 + 0.5 * Math.sin((time / BLINK_PERIOD + phase) * Math.PI * 2);
+      const blink = smoothstep(THREE.MathUtils.clamp((wave - 0.35) / 0.3, 0, 1));
+      material.emissiveIntensity = THREE.MathUtils.lerp(BLINK_LOW, BLINK_HIGH, blink);
+    });
   }
 
   // ======================================================================================

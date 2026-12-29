@@ -124,6 +124,7 @@ function createWayfinding() {
   };
   line([[0.5, 5.6], [0.5, 3.2], [2.1, 3.2]], 0xd32f2f, 'line-emergency');
   line([[-0.4, 5.6], [-0.4, 3.6], [-2.6, 3.6], [-2.6, -2.6]], 0x1e88e5, 'line-radiology');
+  line([[0.8, 5.6], [0.8, 4.0], [5.0, 4.0], [5.0, 1.5], [5.0, -1.5], [5.0, -5.6], [5.95, -5.6]], 0x43a047, 'line-annex');
   return tag(g, 'Wayfinding lines', 'Coloured floor lines: red to Emergency, blue to Radiology', 'Team leader');
 }
 
@@ -138,7 +139,7 @@ export function buildSignage() {
     placeExtra(createExitSign(), 'exitSign'),
     placeExtra(createReceptionSign(), 'receptionSign'),
     placeExtra(createDirectionSign('RECEPTION', 'EMERGENCY', 'Direction sign A'), 'directionA'),
-    placeExtra(createDirectionSign('RADIOLOGY', 'WARD', 'Direction sign B'), 'directionB'),
+    placeExtra(createDirectionSign('RADIOLOGY', 'ANNEX  →', 'Direction sign B'), 'directionB'),
     placeExtra(createWayfinding(), 'wayfinding'),
   );
   return zone;

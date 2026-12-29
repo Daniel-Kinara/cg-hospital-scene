@@ -21,7 +21,7 @@
 //     is height * aspect. If the aspect is not updated the image is stretched.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { ROOM } from '../core/layout.js';
+import { SITE } from '../core/layoutExtras.js';
 import { addButton, addText } from '../ui/dom.js';
 
 // ---- Tunable numbers (metres, radians) ------------------------------------------------------
@@ -38,8 +38,8 @@ const KEY_BOOST = 2;       // Shift multiplier
 const FLY_SECONDS = 0.8;   // duration of the preset view animation
 
 // The target (the point we orbit around) must stay inside the room's footprint and height.
-const TARGET_MIN = new THREE.Vector3(-ROOM.width / 2, 0, -ROOM.depth / 2);
-const TARGET_MAX = new THREE.Vector3(ROOM.width / 2, ROOM.height, ROOM.depth / 2);
+const TARGET_MIN = new THREE.Vector3(SITE.minX, 0, SITE.minZ);
+const TARGET_MAX = new THREE.Vector3(SITE.maxX, 3.2, SITE.maxZ);
 
 // Preset views: where the camera sits and what it looks at. +Z is towards the entrance.
 const VIEWS = {

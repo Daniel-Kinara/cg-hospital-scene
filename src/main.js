@@ -23,6 +23,7 @@ import { buildSterileSupply } from './models/sterileSupply.js';
 import { buildMaternity } from './models/maternity.js';
 import { buildAmbulanceBay } from './models/ambulanceBay.js';
 import { buildSite } from './scene/site.js';
+import { buildClinicalRooms } from './scene/clinicalRooms.js';
 import { setupNavigation } from './camera/navigation.js';
 import { setupProjection } from './camera/projection.js';
 import { setupLighting } from './lighting/lighting.js';
@@ -56,6 +57,7 @@ ctx.world.add(
   buildMaternity(),
   buildAmbulanceBay(),
   buildSite(),
+  buildClinicalRooms(),
 );
 // Member 7's board says RECEPTION but is mounted above the radiology scanner: remove it
 // (signage.js adds a proper RECEPTION sign over the desk). Delete createSignboard() from fixtures.js later.

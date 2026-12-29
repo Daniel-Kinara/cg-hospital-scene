@@ -27,6 +27,13 @@ export function setupExtrasAnimation(ctx) {
     if (node.name === 'beacon-blue') beacons.blue.push(node);
   });
   const doors = ['er-door-left', 'er-door-right'].map((name) => ctx.world.getObjectByName(name)).filter(Boolean);
+  const wardDoor = ctx.world.getObjectByName('ward-door-panel');
+  const wardDoorSensor = new THREE.Vector3(5.0, 1.1, -1.0);
+  let wardDoorOpenness = 0;
+  const annexDoors = [];
+  ctx.world.traverse((node) => {
+    if (node.isMesh && node.userData.axis && node.userData.doorCenter) annexDoors.push(node);
+  });
   const doorSensor = new THREE.Vector3(5.0, 1.2, 6.5); // in front of the emergency doors
   let doorsHeldOpen = false;
   let doorOpenness = 0; // 0 closed, 1 open
@@ -84,9 +91,11 @@ export function setupExtrasAnimation(ctx) {
   }
 
   ctx.updates.push((delta, elapsed) => {
+    const animationDelta = ctx.animation?.dt ?? delta;
+    const animationTime = ctx.animation?.time ?? elapsed;
     // CT scan sequence
     if (table && phase !== 'idle') {
-      phaseTime += delta;
+      phaseTime += animationDelta;
       const { restZ, scanZ } = table.userData;
       if (phase === 'in') {
         table.position.z = THREE.MathUtils.lerp(restZ, scanZ, ease(Math.min(phaseTime / PHASE_SECONDS.in, 1)));
@@ -98,13 +107,13 @@ export function setupExtrasAnimation(ctx) {
         if (phaseTime >= PHASE_SECONDS.out) { phase = 'idle'; phaseTime = 0; table.position.z = restZ; }
       }
     }
-    if (rotor) rotor.rotation.z += (phase === 'hold' ? 9 : phase === 'idle' ? 0 : 3) * delta;
+    if (rotor) rotor.rotation.z += (phase === 'hold' ? 9 : phase === 'idle' ? 0 : 3) * animationDelta;
     if (lampFace) {
-      lampFace.material.emissiveIntensity = phase === 'idle' ? 0.12 : 0.7 + 0.5 * Math.sin(elapsed * 8);
+      lampFace.material.emissiveIntensity = phase === 'idle' ? 0.12 : 0.7 + 0.5 * Math.sin(animationTime * 8);
     }
 
     // Beacons: red and blue take turns, three flashes per second
-    const redOn = Math.floor(elapsed * 6) % 2 === 0;
+    const redOn = Math.floor(animationTime * 6) % 2 === 0;
     beacons.red.forEach((b) => { b.material.emissiveIntensity = redOn ? 1.8 : 0.08; });
     beacons.blue.forEach((b) => { b.material.emissiveIntensity = redOn ? 0.08 : 1.8; });
 
@@ -112,15 +121,30 @@ export function setupExtrasAnimation(ctx) {
     if (doors.length) {
       const near = ctx.camera.position.distanceTo(doorSensor) < 9;
       const target = near || doorsHeldOpen ? 1 : 0;
-      doorOpenness += (target - doorOpenness) * Math.min(1, delta * 3);
+      doorOpenness += (target - doorOpenness) * Math.min(1, animationDelta * 3);
       doors.forEach((door) => {
         door.position.x = THREE.MathUtils.lerp(door.userData.closedX, door.userData.openX, doorOpenness);
       });
     }
 
+    if (wardDoor) {
+      const nearWard = ctx.camera.position.distanceTo(wardDoorSensor) < 3.2;
+      wardDoorOpenness += ((nearWard ? 1 : 0) - wardDoorOpenness) * Math.min(1, animationDelta * 3.2);
+      wardDoor.position.x = THREE.MathUtils.lerp(wardDoor.userData.closedX, wardDoor.userData.openX, wardDoorOpenness);
+    }
+
+    annexDoors.forEach((leaf) => {
+      const [x, z] = leaf.userData.doorCenter;
+      const near = Math.hypot(ctx.camera.position.x - x, ctx.camera.position.z - z) < 2.6;
+      const target = near ? 1 : 0;
+      leaf.userData.amount += (target - leaf.userData.amount) * Math.min(1, animationDelta * 4);
+      const prop = leaf.userData.axis === 'x' ? 'x' : 'z';
+      leaf.position[prop] = THREE.MathUtils.lerp(leaf.userData.closed, leaf.userData.open, leaf.userData.amount);
+    });
+
     // ECG trace
     if (monitor) {
-      sinceDraw += delta;
+      sinceDraw += animationDelta;
       if (sinceDraw >= FRAME_STEP) {
         drawEcg(delta);
         sinceDraw = 0;

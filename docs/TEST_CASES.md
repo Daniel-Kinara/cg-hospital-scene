@@ -22,7 +22,7 @@
 | 16 | Pause and resume | Everything animated stops; camera still works | Fan, monitor and CT table froze; camera still moved; key K resumed | Pass | |
 | 17 | Animation speed independent of frame rate | Same result at any fps | Fan advance over 2 s of simulated time was 8.000 rad at 10, 30, 60 and 144 steps per second. Door position after 0.5 s was identical (1.0917) at all rates | Pass | |
 | 18 | Hidden tab / long frame | No jump | A 5 s gap was clamped to 0.1 s; the fan advanced 0.4 rad | Pass | |
-| 19 | Demo tour | Runs to the end by itself and can be interrupted | Simulated tour completed (door opened to 1.2 m, CT scan ran, final camera (9, 8, 12), lowest camera y 1.8 m). Mouse or key input stops it | Pass | |
+| 19 | Demo tour | Runs through the main building, north-wing corridor and all five annex departments, then ends at the full-site overview; user input interrupts it | Extended tour has not yet been run against this test case | Pending | |
 | 20 | Screenshot button | Valid PNG | Downloaded a valid 1280x720 PNG | Pass | |
 | 21 | Record video button | Valid WebM | Downloaded a valid VP9 WebM (checked with ffprobe) | Pass | |
 | 22 | Keyboard shortcuts | Work | P (projection), C (CT scan, finishes by itself), O (door), F (fan), K (pause), T (tour) | Pass | |

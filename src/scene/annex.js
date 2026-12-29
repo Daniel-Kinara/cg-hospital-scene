@@ -35,6 +35,56 @@ const H = ANNEX.height;
 const T = ANNEX.wall;
 const ROOM_KEYS = Object.keys(ANNEX.rooms);
 
+function slidingDoor(name, axis, fixed, centre, width) {
+  const group = new THREE.Group();
+  group.name = name;
+  const leafWidth = width / 2;
+  const leafDepth = 0.045;
+  const colour = new THREE.MeshStandardMaterial({ color: 0x9ccbd5, transparent: true, opacity: 0.72, roughness: 0.25, metalness: 0.08 });
+  const leaves = [-1, 1].map((side) => {
+    const leaf = new THREE.Mesh(
+      axis === 'x' ? new THREE.BoxGeometry(leafWidth, 2.22, leafDepth) : new THREE.BoxGeometry(leafDepth, 2.22, leafWidth),
+      colour,
+    );
+    leaf.name = `${name}-leaf-${side < 0 ? 'left' : 'right'}`;
+    if (axis === 'x') {
+      leaf.position.set(centre + side * leafWidth / 2, 1.11, fixed);
+      leaf.userData.closed = leaf.position.x;
+      leaf.userData.open = leaf.position.x + side * (leafWidth + 0.12);
+      leaf.userData.axis = 'x';
+      leaf.userData.doorCenter = [centre, fixed];
+    } else {
+      leaf.position.set(fixed, 1.11, centre + side * leafWidth / 2);
+      leaf.userData.closed = leaf.position.z;
+      leaf.userData.open = leaf.position.z + side * (leafWidth + 0.12);
+      leaf.userData.axis = 'z';
+      leaf.userData.doorCenter = [fixed, centre];
+    }
+    leaf.castShadow = true;
+    leaf.userData.amount = 0;
+    group.add(leaf);
+    return leaf;
+  });
+  group.userData.doorLeaves = leaves;
+  return group;
+}
+
+function buildEntranceDoors() {
+  const g = new THREE.Group();
+  g.name = 'annex-entrance-doors';
+  ROOM_KEYS.forEach((key) => {
+    const room = ANNEX.rooms[key];
+    g.add(slidingDoor(`annex-door-${key}`, 'x', ANNEX.zDivider, room.doorAt, room.doorWidth));
+  });
+  // Main building into the annex corridor.
+  g.add(slidingDoor('annex-door-main-corridor', 'x', -6.075, 6.0, 1.4));
+  g.add(slidingDoor('annex-door-theatre-sterile', 'z', 2.5, -11.5, 1.0));
+  // Paired sliding leaves at the two fire exits from the corridor.
+  g.add(slidingDoor('annex-exit-west', 'z', -13, -7.25, 1.4));
+  g.add(slidingDoor('annex-exit-east', 'z', 13, -7.25, 1.4));
+  return tag(g, 'Annex and fire exit doors', 'Sliding doors at each annex room entrance, the inter-room pass-through and both signed emergency exits', 'Team leader');
+}
+
 // ---- Doorways in the main building ---------------------------------------------------------------
 export function openMainBuildingWalls(world) {
   Object.values(MAIN_DOORS).forEach(({ wall, at, width, top }) => {
@@ -91,8 +141,8 @@ function buildWalls() {
   // Corridor side walls and the two end walls (full depth of the wing)
   g.add(wallRun('x', ANNEX.zCorridorWall, -13, -7.15, [], opts));
   g.add(wallRun('x', ANNEX.zCorridorWall, 7.15, 13, [], opts));
-  g.add(wallRun('z', -13, ANNEX.zCorridorWall, ANNEX.zNorth, [], opts));
-  g.add(wallRun('z', 13, ANNEX.zCorridorWall, ANNEX.zNorth, [], opts));
+  g.add(wallRun('z', -13, ANNEX.zCorridorWall, ANNEX.zNorth, [{ at: -7.25, width: 1.4, top: 2.3 }], opts));
+  g.add(wallRun('z', 13, ANNEX.zCorridorWall, ANNEX.zNorth, [{ at: -7.25, width: 1.4, top: 2.3 }], opts));
   // Wall between corridor and rooms, with the five doorways
   g.add(wallRun('x', ANNEX.zDivider, -13, 13, doors, opts));
   // North outer wall
@@ -147,6 +197,16 @@ function buildDoorSigns() {
 // Handrails between the doors, two benches and two green exit signs
 function buildCorridorFittings() {
   const g = new THREE.Group();
+  // Green, low profile escape routes lead from the middle of the corridor to
+  // either signed fire exit without crossing the room door thresholds.
+  [-6.5, 6.5].forEach((x) => {
+    const route = box([12.4, 0.012, 0.1], 0x43a047, [x, 0.012, -7.55]);
+    route.name = 'fire-exit-route';
+    route.material.emissive?.set(0x1b5e20);
+    route.material.emissiveIntensity = 0.45;
+    route.castShadow = false;
+    g.add(route);
+  });
   const doorEdges = ROOM_KEYS.map((k) => [ANNEX.rooms[k].doorAt - ANNEX.rooms[k].doorWidth / 2 - 0.1, ANNEX.rooms[k].doorAt + ANNEX.rooms[k].doorWidth / 2 + 0.1]);
   let start = -12.9;
   [...doorEdges, [12.95, 13]].forEach(([a, b]) => {
@@ -168,24 +228,28 @@ function buildCorridorFittings() {
     g.add(bench);
   });
 
-  const exitTexture = canvasTexture(256, 96, (c, w, h) => {
-    c.fillStyle = '#1b5e20';
-    c.fillRect(0, 0, w, h);
-    paint.text(c, 'EXIT', w / 2 + 14, h / 2, { size: 64, color: '#ffffff' });
-  });
   [[-12.9, Math.PI / 2], [12.9, -Math.PI / 2]].forEach(([x, rotationY]) => {
-    const sign = signBoard(0.6, 0.22, exitTexture, { depth: 0.03, glowLevel: 1 });
+    const directionalTexture = canvasTexture(256, 96, (c, w, h) => {
+      c.fillStyle = '#1b5e20';
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      const points = x < 0 ? [[20, h / 2], [72, 14], [72, h - 14]] : [[w - 20, h / 2], [w - 72, 14], [w - 72, h - 14]];
+      c.moveTo(...points[0]); c.lineTo(...points[1]); c.lineTo(...points[2]); c.closePath(); c.fill();
+      paint.text(c, 'EXIT', w / 2, h / 2, { size: 54, color: '#ffffff' });
+    });
+    const sign = signBoard(0.8, 0.3, directionalTexture, { depth: 0.03, glowLevel: 1 });
     sign.position.set(x, 2.55, -7.3);
     sign.rotation.y = rotationY;
     sign.name = 'exit-sign';
     g.add(sign);
   });
-  return tag(g, 'Corridor fittings', 'Handrails, two benches and exit signs along the corridor', 'Team leader');
+  return tag(g, 'Corridor fittings', 'Handrails, benches, illuminated directional exit signs and green fire escape floor routes', 'Team leader');
 }
 
 export function buildAnnex() {
   const zone = new THREE.Group();
   zone.name = 'annex-zone';
-  zone.add(buildFloors(), buildWalls(), buildCeilings(), buildDoorSigns(), buildCorridorFittings());
+  zone.add(buildFloors(), buildWalls(), buildEntranceDoors(), buildCeilings(), buildDoorSigns(), buildCorridorFittings());
   return zone;
 }

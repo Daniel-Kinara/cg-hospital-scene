@@ -299,9 +299,9 @@ The selected object is outlined with a `BoxHelper`, which is the world-space axi
 
 **Fan.** `fan-rotor` rotates about Y by ω dt. The speed ω has three levels (off, 4 rad/s, 12 rad/s) and eases between them with `damp`, so changing speed does not jerk the blades. Key F.
 
-**Monitor.** `monitor-screen.material.emissiveIntensity = 0.51 + 0.39 sin(2π t / 2)` swings between 0.12 and 0.90 with a 2 s period, using the shared animation time.
+**Displays.** The shared animation clock pulses emissive screens and displays across the main building and annex with staggered phases, using the same two-second cycle.
 
-**Controls.** Pause and resume (K), speed 0.25 to 2, and a 9-stop demo tour (T). The tour interpolates camera position and target with smoothstep and stops as soon as the user moves the mouse or presses a movement key.
+**Controls.** Pause and resume (K), speed 0.25 to 2, and a 16-stop demo tour (T). The tour covers the main building, north-wing corridor, maternity, pharmacy, operating theatre, sterile supply and laboratory. It interpolates camera position and target with smoothstep and stops as soon as the user moves the mouse or presses a movement key. Camera navigation bounds cover the full hospital site.
 
 **Performance.** `renderer.info` gives draw calls, triangles, geometries and textures per frame; the panel shows these with a colour-coded FPS. The **Benchmark** button measures average and lowest FPS for 4 s with shadows on and 4 s with them off, using Member 10's Shadows switch, and reports the shadow cost. Whole scene: 654 meshes and 35,870 triangles; the shadow pass roughly doubles the triangles drawn (about 66,000 per frame, about 1,240 draw calls). The scene is light enough for integrated graphics; if a laptop is slow, switching shadows off is the first remedy.
 
