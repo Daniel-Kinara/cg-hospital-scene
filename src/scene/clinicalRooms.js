@@ -3,7 +3,6 @@
 // lead into the public hospital circulation area.
 import * as THREE from 'three';
 import { box, material, tag } from '../core/helpers.js';
-import { createCeilingFan } from '../models/wallCeiling.js';
 
 const WALL = 0xf2efe8;
 const FRAME = 0x455a64;
@@ -71,9 +70,5 @@ export function buildClinicalRooms() {
   g.add(slab(6.85 - T / 2, 6.85 + T / 2, 0, H, -6.0, -1.5));
   g.add(...wallWithDoor('x', -6.0, 1.55, 6.85, 5.95, 1.4, false));
   g.add(createWardDoor());
-  g.add(
-    createCeilingFan('Emergency room ceiling fan', [4.2, 3.0, 3.8]),
-    createCeilingFan('Inpatient ward ceiling fan', [4.2, 3.0, -3.8]),
-  );
   return tag(g, 'Emergency and inpatient enclosures', 'Separate enclosed emergency and ward rooms with framed, glazed access doors', 'Team leader');
 }

@@ -135,8 +135,7 @@ export function setupAnimations(ctx) {
   // ======================================================================================
   // 3. Ceiling fan
   // ======================================================================================
-  const rotors = [];
-  ctx.world.traverse((node) => { if (node.userData.spinFan) rotors.push(node); });
+  const rotor = ctx.world.getObjectByName('fan-rotor');
   let fanLevel = 1; // starts on Low
   let fanSpeed = FAN_LEVELS[fanLevel][1];
   let fanButton;
@@ -147,9 +146,9 @@ export function setupAnimations(ctx) {
   }
 
   function updateFan(dt) {
-    if (!rotors.length) return;
+    if (!rotor) return;
     fanSpeed = THREE.MathUtils.damp(fanSpeed, FAN_LEVELS[fanLevel][1], FAN_DAMP, dt);
-    rotors.forEach((rotor) => { rotor.rotation.y += fanSpeed * dt; }); // all room fans share one speed control
+    rotor.rotation.y += fanSpeed * dt; // radians per second x seconds = radians this frame
   }
 
   // ======================================================================================
